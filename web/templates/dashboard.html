@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>PrimeCourt Coach Dashboard</title>
+    <style>
+        body { font-family: sans-serif; background: #f4f4f9; padding: 20px; }
+        .card { background: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .danger { color: red; font-weight: bold; }
+        .btn { padding: 5px 10px; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>PrimeCourt Coach Dashboard</h1>
+    
+    <div class="card">
+        <h2>Risk-Flag Triage Queue</h2>
+        {% if triage_queue %}
+            <ul>
+            {% for flag in triage_queue %}
+                <li>
+                    <strong>{{ flag.athlete_name }}</strong> - <span class="danger">{{ flag.severity | upper }}</span>: {{ flag.pattern }} 
+                    <em>({{ flag.recency }})</em>
+                    <button class="btn" onclick="markConsulted('{{ flag.flag_id }}')">Mark Consulted</button>
+                </li>
+            {% endfor %}
+            </ul>
+        {% else %}
+            <p>No active flags requiring consultation.</p>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <h2>Squad Roster</h2>
+        <table width="100%" border="1" cellpadding="10" style="border-collapse: collapse;">
+            <tr>
+                <th>Athlete Name</th>
+                <th>Technique Score</th>
+                <th>Active Injury Flags</th>
+                <th>Action</th>
+            </tr>
+            {% for ath in roster %}
+            <tr>
+                <td>{{ ath.name }}</td>
+                <td>{{ ath.technique_score }}</td>
+                <td class="{% if ath.injury_flags > 0 %}danger{% endif %}">{{ ath.injury_flags }}</td>
+                <td><a href="/session/{{ ath.athlete_id }}">Review Latest Session</a></td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+
+    <script>
+        async function markConsulted(flagId) {
+            await fetch(`/triage/${flagId}/mark_consulted`, { method: 'POST' });
+            window.location.reload();
+        }
+    </script>
+</body>
+</html>

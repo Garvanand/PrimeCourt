@@ -1,0 +1,48 @@
+version: '3.8'
+
+services:
+  primecourt-api:
+    build: .
+    ports:
+      - "8025:8025" # Day 25 assigned port
+    environment:
+      - ENV=production
+      - REDIS_URL=redis://redis:6379/0
+      - MINIO_ACCESS_KEY=${MINIO_ACCESS_KEY}
+      - MINIO_SECRET_KEY=${MINIO_SECRET_KEY}
+      - MINIO_ENDPOINT=http://minio:9000
+      - AGENTOS_SERVICE_TOKEN=${AGENTOS_SERVICE_TOKEN}
+    depends_on:
+      - redis
+      - minio
+      - primecourt-pose-worker
+
+  primecourt-pose-worker:
+    build: 
+      context: .
+      dockerfile: Dockerfile.worker
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia # GPU-aware inference if available
+              count: 1
+              capabilities: [gpu]
+    environment:
+      - HUGGINGFACE_TOKEN=${HUGGINGFACE_TOKEN}
+    # CPU fallback is automatically handled by the application logic if NVIDIA drivers are missing
+
+  redis:
+    image: redis:alpine
+    ports:
+      - "6379:6379"
+
+  minio:
+    image: minio/minio
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    command: server /data --console-address ":9001"
+    environment:
+      - MINIO_ROOT_USER=${MINIO_ACCESS_KEY:-admin}
+      - MINIO_ROOT_PASSWORD=${MINIO_SECRET_KEY:-password123}

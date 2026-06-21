@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Session Review</title>
+    <style>
+        body { font-family: sans-serif; background: #f4f4f9; padding: 20px; }
+        .video-container { display: flex; gap: 20px; }
+        .video-box { background: #000; width: 45%; height: 300px; display: flex; align-items: center; justify-content: center; color: #fff; position: relative; }
+        .overlay { position: absolute; border: 2px solid green; width: 50%; height: 80%; }
+        .controls { margin-top: 20px; }
+        button { padding: 10px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>Session Review: {{ athlete_id }}</h1>
+    <a href="/dashboard">← Back to Dashboard</a>
+    
+    <div class="video-container" style="margin-top: 20px;">
+        <!-- Athlete Video with Pose Overlay -->
+        <div class="video-box">
+            <span>Athlete Action (With Pose Skeleton Overlay)</span>
+            <div class="overlay"></div>
+        </div>
+        
+        <!-- Elite Reference Video -->
+        <div class="video-box">
+            <span>Elite Reference Model (Synced via DTW)</span>
+            <div class="overlay" style="border-color: blue;"></div>
+        </div>
+    </div>
+    
+    <div class="controls">
+        <h3>Phase Scrubber</h3>
+        <button>Run-Up</button>
+        <button>Delivery Stride</button>
+        <button style="background: yellow;">Release (Current)</button>
+        <button>Follow-Through</button>
+    </div>
+    
+    <div style="margin-top: 20px;">
+        <button onclick="alert('Exporting PDF for Physiotherapist...')">Export PDF Report</button>
+    </div>
+</body>
+</html>
